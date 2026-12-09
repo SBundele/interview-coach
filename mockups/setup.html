@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>Set up your interview | Interview Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Interview Coach home">
+      <span class="brand-mark" aria-hidden="true">ic</span>
+      <span>Interview Coach</span>
+    </a>
+    <span class="header-note">A little practice goes a long way.</span>
+  </header>
+
+  <main class="page page-narrow">
+    <div class="eyebrow">YOUR NEXT PRACTICE SESSION</div>
+    <h1>Get interview-ready.</h1>
+    <p class="intro">Choose what you’d like to work on. We’ll take it one question at a time.</p>
+
+    <section class="card setup-card" aria-labelledby="setup-heading">
+      <div class="card-heading">
+        <div>
+          <p class="step-label">01 <span>·</span> SET UP</p>
+          <h2 id="setup-heading">Build your session</h2>
+        </div>
+        <span class="time-chip">About 10 min</span>
+      </div>
+
+      <form>
+        <label class="field-label" for="topic">Interview topic</label>
+        <p class="field-hint" id="topic-hint">Pick a subject or skill you want to practice.</p>
+        <input id="topic" name="topic" type="text" value="JavaScript closures" maxlength="80" aria-describedby="topic-hint" placeholder="e.g. data structures, system design">
+        <div class="input-meta"><span>Topic</span><span>21 / 80</span></div>
+
+        <fieldset class="difficulty-field">
+          <legend class="field-label">Choose your difficulty</legend>
+          <p class="field-hint">You can always work your way up.</p>
+          <div class="choice-grid">
+            <label class="choice">
+              <input type="radio" name="difficulty" value="easy">
+              <span class="choice-box"><span class="choice-title">Easy</span><span class="choice-caption">Find your footing</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="difficulty" value="medium" checked>
+              <span class="choice-box"><span class="choice-title">Medium</span><span class="choice-caption">A good challenge</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="difficulty" value="hard">
+              <span class="choice-box"><span class="choice-title">Hard</span><span class="choice-caption">Stretch yourself</span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="session-note">
+          <span class="note-icon" aria-hidden="true">✦</span>
+          <p><strong>Six questions, then a useful review.</strong><br>Take your time. This is a place to learn, not to get everything perfect.</p>
+        </div>
+        <a class="button button-primary button-full" href="interview.html">Start my interview <span aria-hidden="true">→</span></a>
+      </form>
+    </section>
+
+    <nav class="mockup-nav" aria-label="Mockup pages">
+      <span class="nav-current">Setup</span>
+      <a href="interview.html">Interview</a>
+      <a href="report.html">Report</a>
+    </nav>
+    <p class="privacy-note"><span aria-hidden="true">⌑</span> Your practice is for you. Your answers are handled privately.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>Your interview | Interview Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Interview Coach home">
+      <span class="brand-mark" aria-hidden="true">ic</span>
+      <span>Interview Coach</span>
+    </a>
+    <a class="quiet-link" href="setup.html">End session</a>
+  </header>
+
+  <main class="page page-chat">
+    <div class="interview-topline">
+      <a class="back-link" href="setup.html"><span aria-hidden="true">←</span> Leave interview</a>
+      <span class="session-topic">JavaScript closures <span class="separator">·</span> Medium</span>
+    </div>
+
+    <section class="card chat-card" aria-labelledby="interview-heading">
+      <div class="chat-header">
+        <div>
+          <p class="step-label">YOUR PRACTICE SESSION</p>
+          <h1 id="interview-heading">Let’s think it through.</h1>
+        </div>
+        <span class="question-count">Question <strong>3</strong> of 6</span>
+      </div>
+      <div class="progress-track" role="img" aria-label="3 of 6 questions"><span style="width: 50%"></span></div>
+
+      <div class="chat-stream" aria-label="Conversation">
+        <article class="message interviewer-message">
+          <div class="avatar interviewer-avatar" aria-hidden="true">ic</div>
+          <div class="message-body">
+            <span class="message-name">Interviewer <span class="message-time">10:24</span></span>
+            <div class="bubble">
+              <p>Good start — you’ve got the key idea that a function can keep access to variables from where it was created.</p>
+              <p>Now imagine a function returns another function. What happens to the outer function’s variables after it has returned?</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="message candidate-message">
+          <div class="message-body">
+            <span class="message-name">You <span class="message-time">10:25</span></span>
+            <div class="bubble">
+              <p>They stay available to the returned function because it still has a reference to the lexical environment. For example, a counter function can keep its count between calls.</p>
+            </div>
+          </div>
+          <div class="avatar candidate-avatar" aria-hidden="true">S</div>
+        </article>
+
+        <article class="message interviewer-message">
+          <div class="avatar interviewer-avatar" aria-hidden="true">ic</div>
+          <div class="message-body">
+            <span class="message-name">Interviewer <span class="message-time">10:25</span></span>
+            <div class="bubble">
+              <p>That’s a clear explanation, and the counter example is a nice one.</p>
+              <p>What would happen if you created several counters from the same outer function — would they share a count or keep separate ones?</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <form class="reply-form">
+        <label class="field-label" for="answer">Your answer</label>
+        <textarea id="answer" name="answer" rows="3" placeholder="Take a moment to think, then write your answer…"></textarea>
+        <div class="reply-footer">
+          <span class="field-hint">A few sentences is plenty.</span>
+          <button class="button button-primary" type="button">Send answer <span aria-hidden="true">↑</span></button>
+        </div>
+      </form>
+    </section>
+
+    <nav class="mockup-nav" aria-label="Mockup pages">
+      <a href="setup.html">Setup</a>
+      <span class="nav-current">Interview</span>
+      <a href="report.html">Report</a>
+    </nav>
+    <p class="privacy-note">You’re doing well. Keep going at your own pace.</p>
+  </main>
+</body>
+</html>

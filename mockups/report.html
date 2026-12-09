@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>Your interview report | Interview Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Interview Coach home">
+      <span class="brand-mark" aria-hidden="true">ic</span>
+      <span>Interview Coach</span>
+    </a>
+    <a class="quiet-link" href="setup.html">New practice</a>
+  </header>
+
+  <main class="page page-report">
+    <div class="eyebrow">SESSION COMPLETE <span class="separator">·</span> JAVASCRIPT CLOSURES</div>
+    <h1>You showed up. That counts.</h1>
+    <p class="intro">Here’s a little feedback to help you keep moving forward.</p>
+
+    <section class="card score-card" aria-labelledby="score-heading">
+      <div class="score-main">
+        <div class="score-ring" aria-label="Score: 84 out of 100">
+          <span class="score-number">84</span><span class="score-outof">/ 100</span>
+        </div>
+        <div class="score-summary">
+          <span class="verdict"><span aria-hidden="true">✓</span> PASS</span>
+          <h2 id="score-heading">A solid understanding</h2>
+          <p>You explained the core concept clearly and used a practical example. A little more precision around scope and independent closures will make your answer even stronger.</p>
+        </div>
+      </div>
+      <div class="score-meta">
+        <span><span class="meta-icon" aria-hidden="true">◎</span> Medium difficulty</span>
+        <span><span class="meta-icon" aria-hidden="true">◷</span> 6 questions</span>
+        <span><span class="meta-icon" aria-hidden="true">✦</span> Nice work sticking with it</span>
+      </div>
+    </section>
+
+    <div class="feedback-grid">
+      <section class="card feedback-card" aria-labelledby="strengths-heading">
+        <div class="feedback-title">
+          <span class="feedback-icon good-icon" aria-hidden="true">↗</span>
+          <div><p class="step-label">WHAT WENT WELL</p><h2 id="strengths-heading">Your strengths</h2></div>
+        </div>
+        <ul class="feedback-list">
+          <li>Defined a closure accurately in terms of lexical scope.</li>
+          <li>Connected the idea to a practical counter example.</li>
+          <li>Explained how a returned function keeps access to its environment.</li>
+        </ul>
+      </section>
+
+      <section class="card feedback-card" aria-labelledby="improve-heading">
+        <div class="feedback-title">
+          <span class="feedback-icon grow-icon" aria-hidden="true">⌁</span>
+          <div><p class="step-label">ROOM TO GROW</p><h2 id="improve-heading">Things to improve</h2></div>
+        </div>
+        <ul class="feedback-list">
+          <li>Be more specific: a closure retains access to its lexical environment, not just a snapshot of values.</li>
+          <li>Clarify that each call to the outer function creates its own environment.</li>
+          <li>Pause briefly before answering follow-up questions.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card revise-card" aria-labelledby="revise-heading">
+      <div class="feedback-title">
+        <span class="feedback-icon revise-icon" aria-hidden="true">⌕</span>
+        <div><p class="step-label">FOR YOUR NEXT STUDY SESSION</p><h2 id="revise-heading">Topics to revisit</h2></div>
+      </div>
+      <div class="topic-tags">
+        <span class="topic-tag">Lexical environment</span>
+        <span class="topic-tag">Closures in loops</span>
+        <span class="topic-tag">Private state &amp; closures</span>
+      </div>
+    </section>
+
+    <div class="report-actions">
+      <a class="button button-primary" href="setup.html">Practice another topic <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="interview.html">Review the conversation</a>
+    </div>
+    <nav class="mockup-nav" aria-label="Mockup pages">
+      <a href="setup.html">Setup</a>
+      <a href="interview.html">Interview</a>
+      <span class="nav-current">Report</span>
+    </nav>
+  </main>
+</body>
+</html>
