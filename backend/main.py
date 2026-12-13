@@ -1,12 +1,14 @@
 import asyncio
 import json
 import uuid
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from llm_service import LLMConfigurationError, LLMError, ModelBusyError, complete
@@ -332,3 +334,13 @@ async def create_report(request: ReportRequest) -> dict[str, Any]:
 
         session["report"] = report
         return report
+
+
+app.mount(
+    "/",
+    StaticFiles(
+        directory=Path(__file__).resolve().parent.parent / "frontend",
+        html=True,
+    ),
+    name="frontend",
+)

@@ -1,44 +1,5 @@
 "use strict";
 
-const USE_MOCK = true;
-
-const mockQuestions = [
-  {
-    question: "In your own words, what is a closure in JavaScript?",
-    feedback: "Good start. A closure is a function together with access to the lexical environment where it was created."
-  },
-  {
-    question: "If a function returns another function, what happens to the outer function’s variables after it returns?",
-    feedback: "That’s right: the returned function can still access its surrounding lexical environment."
-  },
-  {
-    question: "If you call that outer function twice to create two counters, do the counters share their count or keep separate values? Why?",
-    feedback: "Nice reasoning. Each call creates its own environment, so each returned counter can keep an independent value."
-  }
-];
-
-const fixedReport = {
-  score: 84,
-  verdict: "PASS",
-  title: "A solid understanding",
-  summary: "You explained the core concept clearly and used a practical example. A little more precision around scope and independent closures will make your answer even stronger.",
-  strengths: [
-    "Defined a closure accurately in terms of lexical scope.",
-    "Connected the idea to a practical counter example.",
-    "Explained how a returned function keeps access to its environment."
-  ],
-  improvements: [
-    "Be more specific: a closure retains access to its lexical environment, not just a snapshot of values.",
-    "Clarify that each call to the outer function creates its own environment.",
-    "Pause briefly before answering follow-up questions."
-  ],
-  topics: [
-    "Lexical environment",
-    "Closures in loops",
-    "Private state & closures"
-  ]
-};
-
 const screens = {
   setup: document.getElementById("setup-screen"),
   interview: document.getElementById("interview-screen"),
@@ -47,6 +8,7 @@ const screens = {
 };
 const errorBanner = document.getElementById("error-banner");
 const setupForm = document.getElementById("setup-form");
+const startButton = setupForm.querySelector('button[type="submit"]');
 const topicInput = document.getElementById("topic");
 const topicCount = document.getElementById("topic-count");
 const answerForm = document.getElementById("answer-form");
@@ -62,7 +24,10 @@ const sessionDifficulty = document.getElementById("session-difficulty");
 
 let selectedTopic = "";
 let selectedDifficulty = "Medium";
-let currentQuestionIndex = 0;
+let sessionId = "";
+let currentQuestionNumber = 0;
+let maximumQuestions = 0;
+let completedQuestionCount = 0;
 let waitingForReply = false;
 
 function showError(message) {
@@ -82,6 +47,35 @@ function showScreen(name) {
   });
   clearError();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function postJson(path, payload) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (error) {
+    throw new Error("Couldn’t reach the interview service. Check your connection and try again.");
+  }
+
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error("The interview service returned an unreadable response. Please try again.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result && typeof result.detail === "string"
+        ? result.detail
+        : "The interview service couldn’t complete that request. Please try again."
+    );
+  }
+  return result;
 }
 
 function createMessage(speaker, text) {
@@ -119,16 +113,18 @@ function createMessage(speaker, text) {
 
   chatStream.appendChild(article);
   article.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  return article;
 }
 
-function updateQuestionStatus() {
-  const questionNumber = currentQuestionIndex + 1;
-  questionCount.textContent = "Question " + questionNumber + " of " + mockQuestions.length;
+function updateQuestionStatus(questionNumber) {
+  currentQuestionNumber = questionNumber;
+  questionCount.textContent = "Question " + questionNumber + " of " + maximumQuestions;
+  progress.setAttribute("aria-valuemax", String(maximumQuestions));
   progress.setAttribute("aria-valuenow", String(questionNumber));
-  progressFill.style.width = (questionNumber / mockQuestions.length) * 100 + "%";
+  progressFill.style.width = (questionNumber / maximumQuestions) * 100 + "%";
 }
 
-function startInterview(event) {
+async function startInterview(event) {
   event.preventDefault();
   clearError();
 
@@ -145,41 +141,52 @@ function startInterview(event) {
     return;
   }
 
-  if (!USE_MOCK) {
-    showError("The interview service is not configured yet. Please try again later.");
-    return;
+  startButton.disabled = true;
+  try {
+    const result = await postJson("/api/start", {
+      topic: topic,
+      difficulty: chosenDifficulty.value
+    });
+    if (
+      !result ||
+      typeof result !== "object" ||
+      typeof result.session_id !== "string" ||
+      typeof result.question !== "string" ||
+      !result.question.trim() ||
+      !Number.isInteger(result.question_number) ||
+      !Number.isInteger(result.max_questions) ||
+      result.question_number < 1 ||
+      result.max_questions < result.question_number ||
+      result.max_questions > 6
+    ) {
+      throw new Error("The interview service returned an incomplete start response. Please try again.");
+    }
+
+    selectedTopic = topic;
+    selectedDifficulty = chosenDifficulty.value;
+    sessionId = result.session_id;
+    maximumQuestions = result.max_questions;
+    completedQuestionCount = 0;
+    waitingForReply = false;
+    sessionTopic.textContent = selectedTopic;
+    sessionDifficulty.textContent = selectedDifficulty;
+    answerInput.value = "";
+    sendButton.disabled = false;
+    thinkingStatus.hidden = true;
+    document.getElementById("final-feedback").textContent = "";
+    while (chatStream.firstChild) {
+      chatStream.removeChild(chatStream.firstChild);
+    }
+
+    updateQuestionStatus(result.question_number);
+    createMessage("Interviewer", result.question);
+    showScreen("interview");
+    answerInput.focus();
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    startButton.disabled = false;
   }
-
-  selectedTopic = topic;
-  selectedDifficulty = chosenDifficulty.value;
-  currentQuestionIndex = 0;
-  waitingForReply = false;
-  sessionTopic.textContent = selectedTopic;
-  sessionDifficulty.textContent = selectedDifficulty;
-  answerInput.value = "";
-  sendButton.disabled = false;
-  thinkingStatus.hidden = true;
-  while (chatStream.firstChild) {
-    chatStream.removeChild(chatStream.firstChild);
-  }
-
-  updateQuestionStatus();
-  createMessage("Interviewer", mockQuestions[currentQuestionIndex].question);
-  showScreen("interview");
-  answerInput.focus();
-}
-
-function getMockReply(questionIndex) {
-  return new Promise(function (resolve, reject) {
-    window.setTimeout(function () {
-      const turn = mockQuestions[questionIndex];
-      if (!turn) {
-        reject(new Error("No mock interview reply is available."));
-        return;
-      }
-      resolve(turn);
-    }, 650);
-  });
 }
 
 async function submitAnswer(event) {
@@ -197,32 +204,54 @@ async function submitAnswer(event) {
     return;
   }
 
-  createMessage("You", answer);
+  const userMessage = createMessage("You", answer);
   answerInput.value = "";
   waitingForReply = true;
   sendButton.disabled = true;
   thinkingStatus.hidden = false;
 
   try {
-    if (!USE_MOCK) {
-      throw new Error("Interview service unavailable.");
+    if (!sessionId) {
+      throw new Error("This interview is no longer available. Please start a new interview.");
     }
 
-    const reply = await getMockReply(currentQuestionIndex);
-    createMessage("Interviewer", reply.feedback);
+    const reply = await postJson("/api/answer", {
+      session_id: sessionId,
+      answer: answer
+    });
+    if (
+      !reply ||
+      typeof reply !== "object" ||
+      typeof reply.feedback !== "string" ||
+      !reply.feedback.trim() ||
+      typeof reply.finished !== "boolean" ||
+      !Number.isInteger(reply.question_number) ||
+      reply.question_number < 1 ||
+      reply.question_number > maximumQuestions ||
+      (reply.finished && reply.question_number !== currentQuestionNumber) ||
+      (!reply.finished &&
+        (typeof reply.question !== "string" ||
+          !reply.question.trim() ||
+          reply.question_number !== currentQuestionNumber + 1))
+    ) {
+      throw new Error("The interviewer returned an incomplete response. Please try sending your answer again.");
+    }
 
-    if (currentQuestionIndex + 1 < mockQuestions.length) {
-      currentQuestionIndex += 1;
-      updateQuestionStatus();
-      createMessage("Interviewer", mockQuestions[currentQuestionIndex].question);
-      answerInput.focus();
-    } else {
+    createMessage("Interviewer", reply.feedback);
+    if (reply.finished) {
+      completedQuestionCount = reply.question_number;
+      document.getElementById("final-feedback").textContent = reply.feedback;
       showScreen("finished");
+    } else {
+      updateQuestionStatus(reply.question_number);
+      createMessage("Interviewer", reply.question);
+      answerInput.focus();
     }
   } catch (error) {
-    showError("We couldn’t get the next interview response. Your answer is still here; please try sending it again.");
+    userMessage.remove();
     answerInput.value = answer;
     answerInput.focus();
+    showError(error.message);
   } finally {
     waitingForReply = false;
     sendButton.disabled = false;
@@ -246,21 +275,55 @@ function appendListItems(list, items, className) {
   });
 }
 
-function renderReport() {
-  document.getElementById("report-topic").textContent = selectedTopic.toUpperCase();
-  document.getElementById("report-difficulty").textContent = selectedDifficulty;
-  document.getElementById("score-number").textContent = String(fixedReport.score);
-  document.getElementById("score-ring").setAttribute("aria-label", "Score: " + fixedReport.score + " out of 100");
-  document.getElementById("verdict").textContent = fixedReport.verdict;
-  document.getElementById("score-heading").textContent = fixedReport.title;
-  document.getElementById("score-summary").textContent = fixedReport.summary;
-  appendListItems("strengths-list", fixedReport.strengths);
-  appendListItems("improvements-list", fixedReport.improvements);
-  appendListItems("topics-list", fixedReport.topics, "topic-tag");
+async function renderReport() {
+  const reportButton = document.getElementById("view-report");
+  reportButton.disabled = true;
+  clearError();
+  try {
+    const report = await postJson("/api/report", { session_id: sessionId });
+    if (
+      !report ||
+      typeof report !== "object" ||
+      !Number.isInteger(report.score) ||
+      report.score < 0 ||
+      report.score > 100 ||
+      typeof report.verdict !== "string" ||
+      typeof report.title !== "string" ||
+      typeof report.summary !== "string" ||
+      !Array.isArray(report.strengths) ||
+      !Array.isArray(report.improvements) ||
+      !Array.isArray(report.topics) ||
+      !report.strengths.every(function (item) { return typeof item === "string"; }) ||
+      !report.improvements.every(function (item) { return typeof item === "string"; }) ||
+      !report.topics.every(function (item) { return typeof item === "string"; })
+    ) {
+      throw new Error("The report is incomplete. Please try requesting it again.");
+    }
+
+    document.getElementById("report-topic").textContent = selectedTopic.toUpperCase();
+    document.getElementById("report-difficulty").textContent = selectedDifficulty;
+    document.getElementById("report-question-count").textContent = String(completedQuestionCount);
+    document.getElementById("score-number").textContent = String(report.score);
+    document.getElementById("score-ring").setAttribute("aria-label", "Score: " + report.score + " out of 100");
+    document.getElementById("verdict").textContent = report.verdict;
+    document.getElementById("score-heading").textContent = report.title;
+    document.getElementById("score-summary").textContent = report.summary;
+    appendListItems("strengths-list", report.strengths);
+    appendListItems("improvements-list", report.improvements);
+    appendListItems("topics-list", report.topics, "topic-tag");
+    showScreen("report");
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    reportButton.disabled = false;
+  }
 }
 
 function startNewPractice() {
-  currentQuestionIndex = 0;
+  sessionId = "";
+  currentQuestionNumber = 0;
+  maximumQuestions = 0;
+  completedQuestionCount = 0;
   waitingForReply = false;
   answerInput.value = "";
   sendButton.disabled = false;
@@ -276,7 +339,6 @@ setupForm.addEventListener("submit", startInterview);
 answerForm.addEventListener("submit", submitAnswer);
 document.getElementById("view-report").addEventListener("click", function () {
   renderReport();
-  showScreen("report");
 });
 document.getElementById("new-practice").addEventListener("click", startNewPractice);
 document.getElementById("home-link").addEventListener("click", function (event) {

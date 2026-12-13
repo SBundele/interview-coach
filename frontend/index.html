@@ -61,7 +61,7 @@
 
           <div class="session-note">
             <span class="note-icon" aria-hidden="true">✦</span>
-            <p><strong>Three questions, then a useful review.</strong><br>Take your time. This is a place to learn, not to get everything perfect.</p>
+            <p><strong>Up to six questions, then a useful review.</strong><br>Take your time. This is a place to learn, not to get everything perfect.</p>
           </div>
           <button class="button button-primary button-full" type="submit">Start my interview <span aria-hidden="true">→</span></button>
         </form>
@@ -82,9 +82,9 @@
             <p class="step-label">LET’S THINK IT THROUGH</p>
             <h1 id="interview-title">Your interview</h1>
           </div>
-          <span class="question-count" id="question-count">Question 1 of 3</span>
+          <span class="question-count" id="question-count">Question 1 of 6</span>
         </div>
-        <div class="progress-track" role="progressbar" id="question-progress" aria-label="Interview progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+        <div class="progress-track" role="progressbar" id="question-progress" aria-label="Interview progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
           <span id="progress-fill"></span>
         </div>
 
@@ -105,11 +105,12 @@
 
     <section class="page page-narrow screen" id="finished-screen" aria-labelledby="finished-title" hidden>
       <div class="eyebrow">SESSION COMPLETE</div>
-      <h1 id="finished-title">That’s all three questions.</h1>
+      <h1 id="finished-title">Interview complete.</h1>
       <p class="intro">You stuck with it and worked through each answer. Your practice report is ready.</p>
       <div class="card finished-card">
         <span class="finished-icon" aria-hidden="true">✓</span>
         <h2>Interview complete</h2>
+        <p id="final-feedback"></p>
         <p>Take a look at what went well and what to revisit next.</p>
         <button class="button button-primary button-full" id="view-report" type="button">View my report <span aria-hidden="true">→</span></button>
       </div>
@@ -134,7 +135,7 @@
         </div>
         <div class="score-meta">
           <span><span class="meta-icon" aria-hidden="true">◎</span> <span id="report-difficulty"></span> difficulty</span>
-          <span><span class="meta-icon" aria-hidden="true">◷</span> 3 questions</span>
+          <span><span class="meta-icon" aria-hidden="true">◷</span> <span id="report-question-count"></span> questions</span>
           <span><span class="meta-icon" aria-hidden="true">✦</span> Nice work sticking with it</span>
         </div>
       </section>
