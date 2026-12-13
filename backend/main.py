@@ -120,8 +120,8 @@ def _model_error(exc: LLMError) -> HTTPException:
         return HTTPException(
             status_code=503,
             detail=(
-                "The interview service is not configured yet. Add LLM_API_KEY "
-                "to backend/.env and try again."
+                "The interview service is not configured yet. Set LLM_API_KEY, "
+                "LLM_BASE_URL, and LLM_MODEL in the server environment and try again."
             ),
         )
     if isinstance(exc, ModelBusyError):

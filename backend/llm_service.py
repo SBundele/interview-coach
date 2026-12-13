@@ -7,9 +7,6 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).with_name(".env"))
 
-DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
-
 
 class LLMError(Exception):
     """Base error for requests to the language-model service."""
@@ -25,13 +22,15 @@ class ModelBusyError(LLMError):
 
 def complete(messages: list[dict[str, str]]) -> str:
     api_key = os.getenv("LLM_API_KEY", "").strip()
+    base_url = os.getenv("LLM_BASE_URL", "").strip().rstrip("/")
+    model = os.getenv("LLM_MODEL", "").strip()
+
     if not api_key:
         raise LLMConfigurationError("LLM_API_KEY is not configured")
-
-    base_url = (
-        os.getenv("LLM_BASE_URL", "").strip().rstrip("/") or DEFAULT_BASE_URL
-    )
-    model = os.getenv("LLM_MODEL", "").strip() or DEFAULT_MODEL
+    if not base_url:
+        raise LLMConfigurationError("LLM_BASE_URL is not configured")
+    if not model:
+        raise LLMConfigurationError("LLM_MODEL is not configured")
     url = f"{base_url}/chat/completions"
     payload: dict[str, Any] = {
         "model": model,
